@@ -4,6 +4,7 @@
     <meta charset='utf-8'>
     <meta http-equiv='X-UA-Compatible' content='IE=edge'>
     <title>TEXT TO ISL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
@@ -38,13 +39,6 @@
         var playerAvailableToPlay = true;
     </script>
 <!-- <script language="javascript" src="js/animationPlayer.js"></script> -->
-<style type="text/css">
-    body {
-        overflow-y: hidden !important;
-        overflow-x: hidden !important;
-    }
-</style>
-
 </head>
 <body onload="CWASA.init(initCfg);">
     <script language="javascript">
@@ -78,62 +72,98 @@ function startPlayer(sigmlURL) {
     CWASA.getLogger("myLog","warn");
 }
 </script>
-<div class="main">
+<div class="flex w-screen h-screen">
+    <div class="bg-gray-50 w-1/2 flex items-center justify-center p-4 overflow-auto">
+
+    <!-- Main Application Card -->
+    <div class="w-full max-w-xl bg-white shadow-2xl rounded-2xl p-6 md:p-8 border border-gray-100">
+        
+        <!-- Header -->
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-2 text-center">
+            Voice Transcription
+        </h1>
+        <p class="text-center text-gray-500 mb-8">
+            Click the button to speak. 
+        </p>
+
+        <!-- Main Interaction Area -->
+        <div class="flex flex-col items-center space-y-6">
+
+            <!-- Microphone Button -->
+            <button id="speechButton" class="
+                w-24 h-24 rounded-full flex flex-col items-center justify-center 
+                bg-green-500 hover:bg-green-600 active:bg-green-700 
+                shadow-lg transition duration-200 ease-in-out
+                transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300
+            " onclick="toggleSpeechRecognition()">
+                <svg id="micSvg" class="mic-icon text-white w-10 h-10" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" d="M7 4a3 3 0 005.532 1.332A3.001 3.001 0 0013.992 9H15a1 1 0 110 2h-.008a3.001 3.001 0 00-2.46 3.668 3 3 0 00-5.064 0A3.001 3.001 0 005.008 11H5a1 1 0 110-2h.008a3.001 3.001 0 001.46-4.668A3 3 0 007 4z" clip-rule="evenodd" />
+                    <path d="M10 2a1 1 0 011 1v7a1 1 0 11-2 0V3a1 1 0 011-1z" />
+                </svg>
+                <span id="buttonText" class="text-xs text-white mt-1 font-semibold">SPEAK NOW</span>
+            </button>
+
+            <!-- Status Message -->
+            <p id="statusMessage" class="h-6 text-sm font-medium text-gray-600 transition duration-300">
+                Ready.
+            </p>
+
+        </div>
+
+        <!-- Transcribed Text Output -->
+        <div class="mt-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-3 border-b pb-2">
+                Transcription Output
+            </h2>
+            <textarea id="outputArea" 
+                class="w-full h-48 p-4 text-gray-700 border-2 border-gray-200 rounded-lg resize-none 
+                       focus:border-green-500 focus:ring-1 focus:ring-green-500 transition duration-150"
+                placeholder="Text will appear here."
+                readonly></textarea>
+        </div>
+
+        <!-- Error/Message Box (Hidden by default) -->
+        <div id="messageBox" class="hidden mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg" role="alert">
+            <p id="errorMessage"></p>
+        </div>
+
+    </div>
+
+    <!-- Link to external JavaScript file -->
+    <script src="script.js"></script>
+    </div>
+    <div class="main w-1/2 overflow-auto">
     <div class="container">
         <!-- animation player frame -->
         <div class="player card" >
             <a id="player"></a>
             <div class="anim"> 
-                <div style="box-sizing: border-box; width: 100%; height: 100%; padding: 15px;" >
-                    <table align="center" style="width:100%; height:100%;" >
-                    <tr align="center">
-                    
-                    <!--================================================================-->
-                    <!-- CWA signing avatar panel 0 -->
-                    <!--================================================================-->
-                    <!-- Replaced by an avatar panel -->
-                    <!--================================================================-->
-                    <td width="100%" height="90%" >
-                        <div class="CWASAAvatar av0" align="center" ></div>
-                    </td>
-                    <!--================================================================-->
-                    
-                    </tr><tr>
-                    
-                    <td align="center" >
-                    
-                    <span class="CWASAAvMenu av0" ></span>
-                    <input type="button" value="Sign" class="bttnPlaySiGMLURL av0" />
-                    <input type="button" value="Stop" class="bttnStop av0" />
-                    <span class="CWASASpeed av0" ></span>
-                    <br/>
-                    
-                    <span style="font-size: 90%;" >
-                    Sign/Frame:
-                    <input class="txtSF av0" value="0/0" type="text">
-                    Gloss:
-                    <input class="txtGloss av0" value="[none]" type="text">
-                    </span>
-                    <span class="spanInfo av0">
-                        Status:
-                        <input type="text" class="statusExtra av0">
+                <div style="box-sizing: border-box; width: 100%; height: 100%; padding: 15px;">
+                    <div class="CWASAAvatar av0" style="width: 100%; height: 500px;"></div>
+                    <div class="player-controls" align="center">
+                        <span class="CWASAAvMenu av0"></span>
+                        <input type="button" value="Sign" class="bttnPlaySiGMLURL av0" />
+                        <input type="button" value="Stop" class="bttnStop av0" />
+                        <span class="CWASASpeed av0"></span>
+                        <br/>
+                        <span style="font-size: 90%;">
+                            Sign/Frame:
+                            <input class="txtSF av0" value="0/0" type="text">
+                            Gloss:
+                            <input class="txtGloss av0" value="[none]" type="text">
                         </span>
-                    <!--  CachedSiGML URL  -->
-                    <input type="text" id="URLText" class="txtSiGMLURL av0 undisplayed" value="" />
-                    
-                    <script language="javascript">
-                    // Set default sign
-                    // console.log("here");
-                    setSiGMLURL("SignFiles/B.sigml");
-                    
-                    </script>
-                    
-                    </td>
-                    </tr>
-                    
-                    </table>
-                    
+                        <span class="spanInfo av0">
+                            Status:
+                            <input type="text" class="statusExtra av0">
+                        </span>
+                        <!--  CachedSiGML URL  -->
+                        <input type="text" id="URLText" class="txtSiGMLURL av0 undisplayed" value="" />
+                        <script language="javascript">
+                            // Set default sign
+                            setSiGMLURL("SignFiles/B.sigml");
+                        </script>
                     </div>
+                </div>
                     
             </div>
             
@@ -143,9 +173,22 @@ function startPlayer(sigmlURL) {
             <form method="POST" id= 'form'>
                 Input:<input id="text" type="text" name="text" autocomplete="off">
                 <button id = "submit"  >Submit</button>
-                </form>
-            <!-- <button class="btn-primary bttnPlaySiGMLURL av0">Submit</button> -->
-            <!-- <input type="button" value="Sign" class="bttnPlaySiGMLURL av0" /> -->
+            </form>
+            <div class="speech-recognition-container mt-4">
+                <button id="speechButton" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full flex items-center justify-center transition-all duration-200 ease-in-out shadow-lg">
+                    <span id="micSvg" class="mic-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-14 0m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 013-3V5a3 3 0 01-3 3z" />
+                        </svg>
+                    </span>
+                    <span id="buttonText" class="ml-2">SPEAK NOW</span>
+                </button>
+                <p id="statusMessage" class="mt-2 text-sm text-gray-500">Click the button and start speaking.</p>
+                <div id="outputArea" class="mt-2 p-2 border rounded-md bg-gray-50 h-24 overflow-y-auto"></div>
+                <div id="messageBox" style="display:none;">
+                    <p id="errorMessage"></p>
+                </div>
+            </div>
         </div>
         <div class="curr_playing">
             Current Word :- <p class="curr_word_playing"></p>
@@ -162,6 +205,7 @@ function startPlayer(sigmlURL) {
         </div>
        
     </div>
+</div>
 </div>
     <script type="text/javascript" src="{{ url_for('static', filename='js/script.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>

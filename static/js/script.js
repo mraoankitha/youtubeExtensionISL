@@ -148,3 +148,101 @@ var loadingTout = setInterval(function () {
     console.log("Avatar loaded successfully !");
   }
 }, 1500);
+
+// ==================================================================================
+// Speech Recognition Logic
+// ==================================================================================
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+// DOM Elements - Get references to all necessary HTML elements
+const speechButton = document.getElementById('speechButton');
+const buttonText = document.getElementById('buttonText');
+const micSvg = document.getElementById('micSvg');
+const statusMessage = document.getElementById('statusMessage');
+const outputArea = document.getElementById('outputArea');
+const messageBox = document.getElementById('messageBox');
+const errorMessage = document.getElementById('errorMessage');
+
+let recognition = null;
+let isListening = false;
+
+// Utility function to display temporary messages
+function showMessage(text, isError = false) {
+    errorMessage.textContent = text;
+    messageBox.className = isError 
+        ? 'mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg'
+        : 'mt-4 p-3 bg-blue-100 border border-blue-400 text-blue-700 rounded-lg';
+    messageBox.style.display = 'block';
+    setTimeout(() => {
+        messageBox.style.display = 'none';
+    }, 5000);
+}
+
+// Sets up the SpeechRecognition object and its handlers
+function initializeRecognition() {
+    if (!SpeechRecognition) {
+        statusMessage.textContent = "Error: Speech Recognition not supported in this browser.";
+        speechButton.disabled = true;
+        showMessage("Your browser does not support the Web Speech API. Please try Chrome or Edge.", true);
+        return null;
+    }
+
+    const rec = new SpeechRecognition();
+    rec.continuous = false; // We want to stop after a single utterance
+    rec.interimResults = false;
+    rec.lang = 'en-US';
+
+    rec.onstart = () => {
+        isListening = true;
+        speechButton.classList.replace('bg-green-500', 'bg-red-500');
+        buttonText.textContent = "STOP";
+        micSvg.classList.add('listening');
+        statusMessage.textContent = "Listening... Speak now.";
+        showMessage("Microphone active.", false);
+    };
+
+    rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        outputArea.textContent = transcript;
+        document.getElementById('text').value = transcript; // Fill the main input
+        document.getElementById('submit').click(); // Trigger the animation
+    };
+
+    rec.onerror = (event) => {
+        if (event.error !== 'no-speech') {
+            showMessage(`Recognition Error: ${event.error}`, true);
+        }
+    };
+
+    rec.onend = () => {
+        isListening = false;
+        speechButton.classList.replace('bg-red-500', 'bg-green-500');
+        buttonText.textContent = "SPEAK NOW";
+        micSvg.classList.remove('listening');
+        statusMessage.textContent = "Click the button and start speaking.";
+    };
+
+    return rec;
+}
+
+// Function executed when the HTML button is clicked
+function toggleSpeechRecognition() {
+    if (!recognition) return;
+
+    if (isListening) {
+        recognition.stop();
+    } else {
+        try {
+            recognition.start();
+        } catch (e) {
+            console.error("Error starting recognition:", e);
+        }
+    }
+}
+
+// Initialize and set up the click listener
+recognition = initializeRecognition();
+if (speechButton) {
+    speechButton.addEventListener('click', toggleSpeechRecognition);
+}

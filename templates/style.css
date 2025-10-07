@@ -1,0 +1,38 @@
+/* Set default font to Inter */
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+/* Custom styles for the microphone icon */
+.mic-icon {
+    /* Adds a soft shadow effect for better visual depth */
+    filter: drop-shadow(0 4px 8px rgba(34, 197, 94, 0.4));
+    transition: transform 0.3s ease;
+}
+
+.mic-icon.listening {
+    /* Applies the animation when the microphone is recording */
+    animation: pulse-green 1.5s infinite;
+}
+
+/* Defines the pulsing green animation for active listening feedback */
+@keyframes pulse-green {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.7; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.spinner {
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top: 4px solid #fff;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 1s linear infinite;
+    margin: auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
